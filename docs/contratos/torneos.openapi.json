@@ -1,0 +1,1111 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "GameHub - Torneos",
+        "version": "1.0.0",
+        "description": "Servicio HTTP/JSON con operaciones explícitas en PHP. GET consulta; POST modifica. Las bajas de jugadores, equipos y torneos son lógicas."
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8003/torneos"
+        }
+    ],
+    "paths": {
+        "/crearTorneo.php": {
+            "post": {
+                "summary": "Crear torneo",
+                "description": "El torneo se crea en estado Proximo. El cupo cuenta equipos o jugadores según la modalidad.",
+                "operationId": "crearTorneo",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje",
+                                        "idTorneo"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        },
+                                        "idTorneo": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nombreTorneo": {
+                                        "type": "string",
+                                        "description": "Nombre del torneo"
+                                    },
+                                    "videojuego": {
+                                        "type": "string",
+                                        "description": "Videojuego"
+                                    },
+                                    "modalidad": {
+                                        "type": "string",
+                                        "description": "Modalidad",
+                                        "enum": [
+                                            "Individual",
+                                            "Por equipos"
+                                        ]
+                                    },
+                                    "fechaInicio": {
+                                        "type": "string",
+                                        "description": "Fecha de inicio",
+                                        "format": "date"
+                                    },
+                                    "cupoMaximo": {
+                                        "type": "integer",
+                                        "description": "Cupo de participantes",
+                                        "minimum": 1,
+                                        "maximum": 256
+                                    },
+                                    "tamanoEquipo": {
+                                        "type": "integer",
+                                        "description": "Jugadores por participante (1 si es individual)",
+                                        "minimum": 1,
+                                        "maximum": 10
+                                    }
+                                },
+                                "required": [
+                                    "nombreTorneo",
+                                    "videojuego",
+                                    "modalidad",
+                                    "fechaInicio",
+                                    "cupoMaximo",
+                                    "tamanoEquipo"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nombreTorneo": {
+                                        "type": "string",
+                                        "description": "Nombre del torneo"
+                                    },
+                                    "videojuego": {
+                                        "type": "string",
+                                        "description": "Videojuego"
+                                    },
+                                    "modalidad": {
+                                        "type": "string",
+                                        "description": "Modalidad",
+                                        "enum": [
+                                            "Individual",
+                                            "Por equipos"
+                                        ]
+                                    },
+                                    "fechaInicio": {
+                                        "type": "string",
+                                        "description": "Fecha de inicio",
+                                        "format": "date"
+                                    },
+                                    "cupoMaximo": {
+                                        "type": "integer",
+                                        "description": "Cupo de participantes",
+                                        "minimum": 1,
+                                        "maximum": 256
+                                    },
+                                    "tamanoEquipo": {
+                                        "type": "integer",
+                                        "description": "Jugadores por participante (1 si es individual)",
+                                        "minimum": 1,
+                                        "maximum": 10
+                                    }
+                                },
+                                "required": [
+                                    "nombreTorneo",
+                                    "videojuego",
+                                    "modalidad",
+                                    "fechaInicio",
+                                    "cupoMaximo",
+                                    "tamanoEquipo"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/listarTorneos.php": {
+            "get": {
+                "summary": "Listar torneos",
+                "description": "Muestra todos los torneos activos.",
+                "operationId": "listarTorneos",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Servicio": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "total",
+                                        "datos"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Registro"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "parameters": []
+            }
+        },
+        "/consultarTorneo.php": {
+            "get": {
+                "summary": "Consultar torneo",
+                "description": "Inscripciones consume este endpoint para conocer modalidad, fecha, cupo y estado.",
+                "operationId": "consultarTorneo",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Servicio": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "datos"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "datos": {
+                                            "$ref": "#/components/schemas/Registro"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "description": "ID del registro",
+                            "minimum": 1
+                        }
+                    }
+                ]
+            }
+        },
+        "/actualizarTorneo.php": {
+            "post": {
+                "summary": "Actualizar torneo",
+                "description": "La modalidad y tamaño no cambian; el cupo solo aumenta. No se editan torneos finalizados o cancelados.",
+                "operationId": "actualizarTorneo",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    },
+                                    "nombreTorneo": {
+                                        "type": "string",
+                                        "description": "Nombre del torneo"
+                                    },
+                                    "videojuego": {
+                                        "type": "string",
+                                        "description": "Videojuego"
+                                    },
+                                    "modalidad": {
+                                        "type": "string",
+                                        "description": "Modalidad",
+                                        "enum": [
+                                            "Individual",
+                                            "Por equipos"
+                                        ]
+                                    },
+                                    "fechaInicio": {
+                                        "type": "string",
+                                        "description": "Fecha de inicio",
+                                        "format": "date"
+                                    },
+                                    "cupoMaximo": {
+                                        "type": "integer",
+                                        "description": "Cupo de participantes",
+                                        "minimum": 1,
+                                        "maximum": 256
+                                    },
+                                    "tamanoEquipo": {
+                                        "type": "integer",
+                                        "description": "Jugadores por participante (1 si es individual)",
+                                        "minimum": 1,
+                                        "maximum": 10
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "nombreTorneo",
+                                    "videojuego",
+                                    "modalidad",
+                                    "fechaInicio",
+                                    "cupoMaximo",
+                                    "tamanoEquipo"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    },
+                                    "nombreTorneo": {
+                                        "type": "string",
+                                        "description": "Nombre del torneo"
+                                    },
+                                    "videojuego": {
+                                        "type": "string",
+                                        "description": "Videojuego"
+                                    },
+                                    "modalidad": {
+                                        "type": "string",
+                                        "description": "Modalidad",
+                                        "enum": [
+                                            "Individual",
+                                            "Por equipos"
+                                        ]
+                                    },
+                                    "fechaInicio": {
+                                        "type": "string",
+                                        "description": "Fecha de inicio",
+                                        "format": "date"
+                                    },
+                                    "cupoMaximo": {
+                                        "type": "integer",
+                                        "description": "Cupo de participantes",
+                                        "minimum": 1,
+                                        "maximum": 256
+                                    },
+                                    "tamanoEquipo": {
+                                        "type": "integer",
+                                        "description": "Jugadores por participante (1 si es individual)",
+                                        "minimum": 1,
+                                        "maximum": 10
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "nombreTorneo",
+                                    "videojuego",
+                                    "modalidad",
+                                    "fechaInicio",
+                                    "cupoMaximo",
+                                    "tamanoEquipo"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/cambiarEstadoTorneo.php": {
+            "post": {
+                "summary": "Cambiar estado",
+                "description": "Abre las inscripciones o avanza el torneo. Finalizado y Cancelado son estados terminales.",
+                "operationId": "cambiarEstadoTorneo",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "description": "Nuevo estado",
+                                        "enum": [
+                                            "Proximo",
+                                            "Abierto",
+                                            "En curso",
+                                            "Finalizado",
+                                            "Cancelado"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "estado"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    },
+                                    "estado": {
+                                        "type": "string",
+                                        "description": "Nuevo estado",
+                                        "enum": [
+                                            "Proximo",
+                                            "Abierto",
+                                            "En curso",
+                                            "Finalizado",
+                                            "Cancelado"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "estado"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/eliminarTorneo.php": {
+            "post": {
+                "summary": "Eliminar torneo",
+                "description": "Da de baja el torneo; conserva el historial de inscripciones.",
+                "operationId": "eliminarTorneo",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "Sesion": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "GAMEHUBSESSID",
+                "description": "Sesión compartida del panel. Las escrituras requieren Origin permitido."
+            },
+            "Admin": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key"
+            },
+            "Servicio": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-Service-Key"
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "required": [
+                    "estado",
+                    "mensaje"
+                ],
+                "properties": {
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "error"
+                        ]
+                    },
+                    "mensaje": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Respuesta": {
+                "type": "object",
+                "required": [
+                    "estado"
+                ],
+                "properties": {
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "ok"
+                        ]
+                    },
+                    "mensaje": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "datos": {
+                        "oneOf": [
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        ]
+                    },
+                    "idJugador": {
+                        "type": "integer"
+                    },
+                    "idEquipo": {
+                        "type": "integer"
+                    },
+                    "idTorneo": {
+                        "type": "integer"
+                    },
+                    "idInscripcion": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "Registro": {
+                "type": "object",
+                "required": [
+                    "idTorneo",
+                    "nombreTorneo",
+                    "videojuego",
+                    "modalidad",
+                    "fechaInicio",
+                    "cupoMaximo",
+                    "tamanoEquipo",
+                    "estado",
+                    "activo"
+                ],
+                "properties": {
+                    "idTorneo": {
+                        "type": "integer"
+                    },
+                    "nombreTorneo": {
+                        "type": "string"
+                    },
+                    "videojuego": {
+                        "type": "string"
+                    },
+                    "modalidad": {
+                        "type": "string"
+                    },
+                    "fechaInicio": {
+                        "type": "string"
+                    },
+                    "cupoMaximo": {
+                        "type": "integer"
+                    },
+                    "tamanoEquipo": {
+                        "type": "integer"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "activo": {
+                        "type": "integer"
+                    }
+                }
+            }
+        }
+    }
+}

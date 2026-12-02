@@ -1,0 +1,7 @@
+Options -Indexes
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(configuracion.*\.php|conexion\.php|validar.*\.php|funciones.*\.php|ClienteServicios\.php|.*\.sql)$">
+    Require all denied
+</FilesMatch>

@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS equipos (
+    idEquipo INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombreEquipo TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    etiqueta TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    idCapitan INTEGER NOT NULL,
+    activo INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS integrantes (
+    idEquipo INTEGER NOT NULL REFERENCES equipos(idEquipo),
+    idJugador INTEGER NOT NULL,
+    PRIMARY KEY (idEquipo, idJugador)
+);

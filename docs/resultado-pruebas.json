@@ -1,0 +1,63 @@
+{
+    "fecha": "2026-12-02T08:10:48-06:00",
+    "casos": 14,
+    "fallos": 0,
+    "resultados": [
+        {
+            "caso": "Seguridad, lectura interna y método HTTP: jugadores",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Seguridad, lectura interna y método HTTP: equipos",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Seguridad, lectura interna y método HTTP: torneos",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Seguridad, lectura interna y método HTTP: inscripciones",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "CRUD de jugadores, unicidad y persistencia",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Validación de campos y SQL parametrizado",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "CRUD de equipos y validación HTTP de miembros",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "CRUD de torneos y ciclo de vida",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Inscripción individual, cupo, duplicado, cancelación y CRUD",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Flujo de cuatro servicios, plantilla histórica y jugadores repetidos",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Modalidad, tamaño, recursos inexistentes y torneo no abierto",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Dependencia caída: 503 sin inscripción parcial y recuperación",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Concurrencia real: dos procesos de Inscripciones y solo dos cupos",
+            "resultado": "APROBADO"
+        },
+        {
+            "caso": "Contratos OpenAPI y bloqueo de archivos privados",
+            "resultado": "APROBADO"
+        }
+    ]
+}

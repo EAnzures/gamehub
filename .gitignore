@@ -1,0 +1,8 @@
+configuracion.php
+datos/*.sqlite*
+logs/
+.respaldo*
+.pruebas*/
+__pycache__/
+
+datos/sesiones/

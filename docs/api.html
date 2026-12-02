@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GameHub | Contratos API</title><link rel="stylesheet" href="/web/estilos.css"></head>
+<body><main class="container"><h1>Contratos de las APIs de GameHub</h1><p><a href="/">Volver al panel</a></p>
+<p>Operaciones HTTP/JSON: GET consulta; POST modifica. Cada servicio tiene su propia base de datos.</p>
+<p>El panel utiliza una sesión PHP compartida mediante la cookie HttpOnly <code>GAMEHUBSESSID</code>. Las herramientas externas pueden enviar <code>X-API-Key</code>; las consultas entre servicios utilizan <code>X-Service-Key</code>.</p>
+<p>En cada servidor, <code>GET /comun/sesion.php</code> consulta el acceso; <code>POST /comun/sesion.php</code> acepta JSON con <code>{"accion":"ingresar","clave":"TU_CLAVE"}</code> o <code>{"accion":"salir"}</code>. Ingresar requiere la clave de administrador. Los POST de sesión y las escrituras autenticadas por cookie requieren un encabezado Origin de los orígenes configurados. El navegador envía las cookies con <code>credentials: include</code>. La sesión vence tras dos horas sin actividad.</p>
+<label for="servicio">Servicio</label><select id="servicio"><option value="jugadores">Jugadores</option><option value="equipos">Equipos</option><option value="torneos">Torneos</option><option value="inscripciones">Inscripciones</option></select>
+<p><a id="descargar" href="#" download>Descargar contrato OpenAPI</a></p><div id="contenido" aria-live="polite">Cargando operaciones…</div></main><script src="/web/documentacion.js"></script></body></html>

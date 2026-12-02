@@ -1,0 +1,839 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "GameHub - Jugadores",
+        "version": "1.0.0",
+        "description": "Servicio HTTP/JSON con operaciones explícitas en PHP. GET consulta; POST modifica. Las bajas de jugadores, equipos y torneos son lógicas."
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8001/jugadores"
+        }
+    ],
+    "paths": {
+        "/crearJugador.php": {
+            "post": {
+                "summary": "Crear jugador",
+                "description": "Registra un participante. El nickname y el correo deben ser únicos.",
+                "operationId": "crearJugador",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje",
+                                        "idJugador"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        },
+                                        "idJugador": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "description": "Nombre completo"
+                                    },
+                                    "nickname": {
+                                        "type": "string",
+                                        "description": "Nickname"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "description": "Correo electrónico",
+                                        "format": "email"
+                                    }
+                                },
+                                "required": [
+                                    "nombre",
+                                    "nickname",
+                                    "correo"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "description": "Nombre completo"
+                                    },
+                                    "nickname": {
+                                        "type": "string",
+                                        "description": "Nickname"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "description": "Correo electrónico",
+                                        "format": "email"
+                                    }
+                                },
+                                "required": [
+                                    "nombre",
+                                    "nickname",
+                                    "correo"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/listarJugadores.php": {
+            "get": {
+                "summary": "Listar jugadores",
+                "description": "Muestra los jugadores activos.",
+                "operationId": "listarJugadores",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Servicio": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "total",
+                                        "datos"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "datos": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Registro"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "parameters": []
+            }
+        },
+        "/consultarJugador.php": {
+            "get": {
+                "summary": "Consultar jugador",
+                "description": "Esta operación también la consumen Equipos e Inscripciones.",
+                "operationId": "consultarJugador",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Servicio": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "datos"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "datos": {
+                                            "$ref": "#/components/schemas/Registro"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "description": "ID del registro",
+                            "minimum": 1
+                        }
+                    }
+                ]
+            }
+        },
+        "/actualizarJugador.php": {
+            "post": {
+                "summary": "Actualizar jugador",
+                "description": "Envía el ID y todos los datos del jugador.",
+                "operationId": "actualizarJugador",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    },
+                                    "nombre": {
+                                        "type": "string",
+                                        "description": "Nombre completo"
+                                    },
+                                    "nickname": {
+                                        "type": "string",
+                                        "description": "Nickname"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "description": "Correo electrónico",
+                                        "format": "email"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "nombre",
+                                    "nickname",
+                                    "correo"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    },
+                                    "nombre": {
+                                        "type": "string",
+                                        "description": "Nombre completo"
+                                    },
+                                    "nickname": {
+                                        "type": "string",
+                                        "description": "Nickname"
+                                    },
+                                    "correo": {
+                                        "type": "string",
+                                        "description": "Correo electrónico",
+                                        "format": "email"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "nombre",
+                                    "nickname",
+                                    "correo"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/eliminarJugador.php": {
+            "post": {
+                "summary": "Eliminar jugador",
+                "description": "Da de baja al jugador. Las inscripciones anteriores conservan su historial.",
+                "operationId": "eliminarJugador",
+                "security": [
+                    {
+                        "Admin": []
+                    },
+                    {
+                        "Sesion": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación completada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "estado",
+                                        "mensaje"
+                                    ],
+                                    "properties": {
+                                        "estado": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ok"
+                                            ]
+                                        },
+                                        "mensaje": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Clave ausente o incorrecta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Registro inexistente o inactivo",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Método incorrecto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Duplicado, sin cupo o transición no permitida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Parámetros inválidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Almacenamiento o servicio no disponible",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Origen no permitido para una escritura autenticada por sesión."
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "description": "ID del registro",
+                                        "minimum": 1
+                                    }
+                                },
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "Sesion": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "GAMEHUBSESSID",
+                "description": "Sesión compartida del panel. Las escrituras requieren Origin permitido."
+            },
+            "Admin": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-API-Key"
+            },
+            "Servicio": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "X-Service-Key"
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "required": [
+                    "estado",
+                    "mensaje"
+                ],
+                "properties": {
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "error"
+                        ]
+                    },
+                    "mensaje": {
+                        "type": "string"
+                    }
+                }
+            },
+            "Respuesta": {
+                "type": "object",
+                "required": [
+                    "estado"
+                ],
+                "properties": {
+                    "estado": {
+                        "type": "string",
+                        "enum": [
+                            "ok"
+                        ]
+                    },
+                    "mensaje": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "datos": {
+                        "oneOf": [
+                            {
+                                "type": "object"
+                            },
+                            {
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        ]
+                    },
+                    "idJugador": {
+                        "type": "integer"
+                    },
+                    "idEquipo": {
+                        "type": "integer"
+                    },
+                    "idTorneo": {
+                        "type": "integer"
+                    },
+                    "idInscripcion": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "Registro": {
+                "type": "object",
+                "required": [
+                    "idJugador",
+                    "nombre",
+                    "nickname",
+                    "correo",
+                    "activo"
+                ],
+                "properties": {
+                    "idJugador": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "nickname": {
+                        "type": "string"
+                    },
+                    "correo": {
+                        "type": "string"
+                    },
+                    "activo": {
+                        "type": "integer"
+                    }
+                }
+            }
+        }
+    }
+}
